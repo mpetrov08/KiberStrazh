@@ -1,14 +1,15 @@
+using KiberStrazh.Extensions;
 using KiberStrazh.Infrastructure.Data;
 using KiberStrazh.Infrastructure.Data.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection; 
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KiberStrazh
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,8 @@ namespace KiberStrazh
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
+
+            await app.CreateRolesAsync();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
