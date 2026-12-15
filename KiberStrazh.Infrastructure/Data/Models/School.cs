@@ -38,8 +38,8 @@ namespace KiberStrazh.Infrastructure.Data.Models
         [Comment("IsVerified")]
         public bool IsVerified { get; set; }
 
-        public ICollection<Room> Rooms { get; set; } = new List<Room>(); 
-
         public ICollection<ApplicationUser> ApplicationUsers { get; set; } = new List<ApplicationUser>();
+
+        public ICollection<Building> Buildings { get; set; } = new List<Building>();
     }
 }

@@ -156,6 +156,30 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Building", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the School Building");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("Name of the Building");
+
+                    b.Property<string>("SchoolId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the School");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SchoolId");
+
+                    b.ToTable("Buildings");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Device", b =>
                 {
                     b.Property<string>("Id")
@@ -205,6 +229,40 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.ToTable("Devices");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.DeviceAgent", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the DeviceAgent");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the device");
+
+                    b.Property<DateTime>("InstalledAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("When the agent is installed");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("Is the agent active");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("Tha last time when the agent was active");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("When the installation was revoked");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.ToTable("DeviceAgents");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.DeviceType", b =>
                 {
                     b.Property<string>("Id")
@@ -220,6 +278,28 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeviceTypes");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Floor", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the Floor");
+
+                    b.Property<string>("BuildingId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the Building where the floor is");
+
+                    b.Property<int>("FloorNumber")
+                        .HasColumnType("int")
+                        .HasComment("Nuber of the floor");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId");
+
+                    b.ToTable("Floors");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Incident", b =>
@@ -348,20 +428,20 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("nvarchar(450)")
                         .HasComment("Id of the room");
 
+                    b.Property<string>("FloorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the floor, where the room is");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)")
                         .HasComment("Name or number of the room");
 
-                    b.Property<string>("SchoolId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)")
-                        .HasComment("Id of the school, where the room is");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("SchoolId", "Name")
+                    b.HasIndex("FloorId", "Name")
                         .IsUnique();
 
                     b.ToTable("Rooms");
@@ -419,10 +499,10 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("float")
                         .HasComment("CPU percent");
 
-                    b.Property<string>("DeviceId")
+                    b.Property<string>("DeviceAgentId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)")
-                        .HasComment("Id of the device");
+                        .HasComment("Id of the agent");
 
                     b.Property<double>("DiskPercent")
                         .HasColumnType("float")
@@ -438,7 +518,7 @@ namespace KiberStrazh.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DeviceId");
+                    b.HasIndex("DeviceAgentId");
 
                     b.ToTable("TelemetryRecords");
                 });
@@ -600,6 +680,17 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("School");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Building", b =>
+                {
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.School", "School")
+                        .WithMany("Buildings")
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("School");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Device", b =>
                 {
                     b.HasOne("KiberStrazh.Infrastructure.Data.Models.DeviceType", "DeviceType")
@@ -617,6 +708,28 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("DeviceType");
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.DeviceAgent", b =>
+                {
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.Device", "Device")
+                        .WithMany("DeviceAgents")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Floor", b =>
+                {
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.Building", "Building")
+                        .WithMany("Floors")
+                        .HasForeignKey("BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Incident", b =>
@@ -660,24 +773,24 @@ namespace KiberStrazh.Infrastructure.Migrations
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Room", b =>
                 {
-                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.School", "School")
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.Floor", "Floor")
                         .WithMany("Rooms")
-                        .HasForeignKey("SchoolId")
+                        .HasForeignKey("FloorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("School");
+                    b.Navigation("Floor");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.TelemetryRecord", b =>
                 {
-                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.Device", "Device")
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.DeviceAgent", "DeviceAgent")
                         .WithMany("TelemetryRecords")
-                        .HasForeignKey("DeviceId")
+                        .HasForeignKey("DeviceAgentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Device");
+                    b.Navigation("DeviceAgent");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -736,20 +849,35 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("ProcessRecords");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Building", b =>
+                {
+                    b.Navigation("Floors");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Device", b =>
                 {
+                    b.Navigation("DeviceAgents");
+
                     b.Navigation("Incidents");
 
                     b.Navigation("PairingRequests");
 
                     b.Navigation("ProcessRecords");
+                });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.DeviceAgent", b =>
+                {
                     b.Navigation("TelemetryRecords");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.DeviceType", b =>
                 {
                     b.Navigation("Devices");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Floor", b =>
+                {
+                    b.Navigation("Rooms");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Incident", b =>
@@ -766,7 +894,7 @@ namespace KiberStrazh.Infrastructure.Migrations
                 {
                     b.Navigation("ApplicationUsers");
 
-                    b.Navigation("Rooms");
+                    b.Navigation("Buildings");
                 });
 #pragma warning restore 612, 618
         }

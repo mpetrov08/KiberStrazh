@@ -16,13 +16,6 @@ namespace KiberStrazh.Infrastructure.Data.Models
         public string Id { get; set; } = Guid.NewGuid().ToString(); 
 
         [Required]
-        [Comment("Id of the device")]
-        public string DeviceId { get; set; }
-
-        [ForeignKey(nameof(DeviceId))]
-        public Device Device { get; set; }
-
-        [Required]
         [Comment("When the telemetry record is recorded")]
         public DateTime RecordedAt { get; set; }
 
@@ -37,5 +30,12 @@ namespace KiberStrazh.Infrastructure.Data.Models
         [Required]
         [Comment("Disk percent  ")]
         public double DiskPercent { get; set; }
+
+        [Required]
+        [Comment("Id of the agent")]
+        public string DeviceAgentId { get; set; }
+
+        [ForeignKey(nameof(DeviceAgentId))]
+        public DeviceAgent DeviceAgent { get; set; }
     }
 }

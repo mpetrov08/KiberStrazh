@@ -20,12 +20,16 @@ namespace KiberStrazh.Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             builder.Entity<School>().HasIndex(s => s.MonCode).IsUnique();
-            builder.Entity<Room>().HasIndex(r => new { r.SchoolId, r.Name }).IsUnique();
+            builder.Entity<Room>().HasIndex(r => new { r.FloorId, r.Name }).IsUnique();
 
             base.OnModelCreating(builder);
         }
 
         public DbSet<School> Schools { get; set; }
+
+        public DbSet<Building> Buildings { get; set; }
+
+        public DbSet<Floor> Floors { get; set; }
 
         public DbSet<Room> Rooms { get; set; }
 
@@ -34,6 +38,8 @@ namespace KiberStrazh.Infrastructure.Data
         public DbSet<Device> Devices { get; set; }
 
         public DbSet<PairingRequest> PairingRequests { get; set; }
+
+        public DbSet<DeviceAgent> DeviceAgents { get; set; }
 
         public DbSet<TelemetryRecord> TelemetryRecords { get; set; }
 

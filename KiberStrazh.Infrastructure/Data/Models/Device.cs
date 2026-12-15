@@ -51,12 +51,12 @@ namespace KiberStrazh.Infrastructure.Data.Models
         [Comment("Is the device deleted")]
         public bool IsDeleted { get; set; }
 
-        public ICollection<PairingRequest> PairingRequests { get; set; } = new List<PairingRequest>();
-
-        public ICollection<TelemetryRecord> TelemetryRecords { get; set; } = new List<TelemetryRecord>();   
+        public ICollection<PairingRequest> PairingRequests { get; set; } = new List<PairingRequest>();  
 
         public ICollection<ProcessRecord> ProcessRecords { get; set; } = new List<ProcessRecord>();
 
         public ICollection<Incident> Incidents { get; set; } = new List<Incident>();
+
+        public ICollection<DeviceAgent> DeviceAgents { get; set; } = new List<DeviceAgent>();
     }
 }

@@ -16,11 +16,11 @@ namespace KiberStrazh.Infrastructure.Data.Models
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [Required]
-        [Comment("Id of the school, where the room is")]
-        public string SchoolId { get; set; }
+        [Comment("Id of the floor, where the room is")]
+        public string FloorId { get; set; }
 
-        [ForeignKey(nameof(SchoolId))]
-        public School School { get; set; }
+        [ForeignKey(nameof(FloorId))]
+        public Floor Floor { get; set; }
 
         [Required]
         [StringLength(150)]
