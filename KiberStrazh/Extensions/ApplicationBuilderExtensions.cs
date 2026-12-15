@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using KiberStrazh.Infrastructure.Data.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace KiberStrazh.Extensions
 {
@@ -24,6 +25,34 @@ namespace KiberStrazh.Extensions
                 {
                     await roleManager.CreateAsync(new IdentityRole(role));
                 }
+            }
+        }
+
+        public static async Task CreateAdminAsync(this IApplicationBuilder app, IConfiguration configuration)
+        {
+            using var scope = app.ApplicationServices.CreateScope();
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+            var email = configuration["Administrator:Email"];
+            var password = configuration["Administrator:Password"];
+
+            if (await userManager.FindByEmailAsync(email) == null)
+            {
+                var admin = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    FullName = "System Administrator",
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(admin, password);
+
+                if (!result.Succeeded)
+                    throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+
+                await userManager.AddToRoleAsync(admin, "SystemAdmin");
             }
         }
     }

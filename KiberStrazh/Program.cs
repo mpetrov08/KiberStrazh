@@ -22,6 +22,7 @@ namespace KiberStrazh
             var app = builder.Build();
 
             await app.CreateRolesAsync();
+            await app.CreateAdminAsync(builder.Configuration);
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
