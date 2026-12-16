@@ -1,4 +1,5 @@
-﻿using System;
+﻿using KiberStrazh.Core.DTOs;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,5 +10,7 @@ namespace KiberStrazh.Core.Contracts
     public interface IPairingRequestService
     {
         Task<string> CreatePairingRequestAsync(string machineName);
+
+        Task<List<PairingRequestDto>> GetPendingRequestsAsync();
     }
 }

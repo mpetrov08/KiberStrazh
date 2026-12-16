@@ -1,6 +1,8 @@
 ﻿using KiberStrazh.Core.Contracts;
+using KiberStrazh.Core.DTOs;
 using KiberStrazh.Infrastructure.Data.Models;
 using KiberStrazh.Infrastructure.Repository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +37,22 @@ namespace KiberStrazh.Core.Services
             await repository.SaveChangesAsync();
 
             return code;
+        }
+
+        public async Task<List<PairingRequestDto>> GetPendingRequestsAsync()
+        {
+            var pendingRequests = await repository.AllReadOnly<PairingRequest>()
+                .Where(pr => pr.UsedAt == null && pr.ExpiresAt > DateTime.UtcNow)
+                .Select(pr => new PairingRequestDto
+                {
+                    Id = pr.Id,
+                    MachineName = pr.MachineName,
+                    CreatedAt =  pr.CreatedAt,
+                    ExpiresAt = pr.ExpiresAt,
+                })
+                .ToListAsync();
+
+            return pendingRequests;
         }
 
         private static string HashCode(string code)
