@@ -22,5 +22,13 @@ namespace KiberStrazh.Api.Controllers
 
             return Ok(new {Code = code});
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetPendingRequests()
+        {
+            var requests = await pairingRequestService.GetPendingRequestsAsync();
+
+            return Ok(requests);
+        }
     }
 }
