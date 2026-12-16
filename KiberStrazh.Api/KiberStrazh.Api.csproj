@@ -11,7 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
+    <ProjectReference Include="..\KiberStrazh.Infrastructure\KiberStrazh.Infrastructure.csproj" />
+    <ProjectReference Include="..\KiberStrazh.Service\KiberStrazh.Core.csproj" />
+    <ProjectReference Include="..\KiberStrazh\KiberStrazh.csproj" />
   </ItemGroup>
 
 </Project>

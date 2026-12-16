@@ -1,0 +1,26 @@
+﻿using KiberStrazh.Api.DTOs;
+using KiberStrazh.Core.Contracts;
+using Microsoft.AspNetCore.Mvc;
+
+namespace KiberStrazh.Api.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class PairingRequestsController : ControllerBase
+    {
+        private readonly IPairingRequestService pairingRequestService;
+
+        public PairingRequestsController(IPairingRequestService _pairingRequestService)
+        {
+            pairingRequestService = _pairingRequestService;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreatePairingRequestDto model)
+        {
+            string code = await pairingRequestService.CreatePairingRequestAsync(model.MachineName);
+
+            return Ok(new {Code = code});
+        }
+    }
+}
