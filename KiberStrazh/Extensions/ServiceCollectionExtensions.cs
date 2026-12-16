@@ -1,4 +1,6 @@
-﻿using KiberStrazh.Infrastructure.Data;
+﻿using KiberStrazh.Core.Contracts;
+using KiberStrazh.Core.Services;
+using KiberStrazh.Infrastructure.Data;
 using KiberStrazh.Infrastructure.Data.Models;
 using KiberStrazh.Infrastructure.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -36,6 +38,8 @@ namespace Microsoft.Extensions.DependencyInjection
 
         public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.AddScoped<IPairingRequestService, PairingRequestService>();
+
             return services;
         }
     }
