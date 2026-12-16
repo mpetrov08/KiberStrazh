@@ -55,6 +55,17 @@ namespace KiberStrazh.Core.Services
             return pendingRequests;
         }
 
+        public async Task<bool> IsPairingCodeValidAsync(string code)
+        {
+            string codeHash = HashCode(code);
+
+            var request = await repository
+                .AllReadOnly<PairingRequest>()
+                .FirstOrDefaultAsync(pr => pr.CodeHash == codeHash);
+
+            return request != null && request.UsedAt == null && request.ExpiresAt > DateTime.UtcNow;
+        }
+
         private static string HashCode(string code)
         {
             byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(code));
