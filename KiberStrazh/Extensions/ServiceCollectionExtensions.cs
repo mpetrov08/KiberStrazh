@@ -1,5 +1,6 @@
 ﻿using KiberStrazh.Infrastructure.Data;
 using KiberStrazh.Infrastructure.Data.Models;
+using KiberStrazh.Infrastructure.Repository;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,8 @@ namespace Microsoft.Extensions.DependencyInjection
                 options.UseSqlServer(connectionString));
 
             services.AddDatabaseDeveloperPageExceptionFilter();
+
+            services.AddScoped<IRepository, Repository>();
 
             return services;
         }
