@@ -39,6 +39,7 @@ namespace Microsoft.Extensions.DependencyInjection
         public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddScoped<IPairingRequestService, PairingRequestService>();
+            services.AddScoped<IAgentAuthenticationService, AgentAuthenticationService>();
 
             return services;
         }
