@@ -30,5 +30,31 @@ namespace KiberStrazh.Api.Controllers
 
             return Ok(requests);
         }
+
+        [HttpPost("{requestId}/approve")]
+        public async Task<IActionResult> Approve(string requestId, [FromBody] ApprovePairingRequestDto model)
+        {
+            bool isApproved = await pairingRequestService.ApprovePairingRequestAsync(requestId, model.DeviceId);
+
+            if (!isApproved)
+            {
+                return BadRequest();
+            }
+
+            return Ok();
+        }
+
+        [HttpPost("{requestId}/reject")]
+        public async Task<IActionResult> Reject(string requestId)
+        {
+            bool isRejected = await pairingRequestService.RejectPairingRequestAsync(requestId);
+
+            if (!isRejected)
+            {
+                return BadRequest();
+            }
+
+            return Ok();
+        }
     }
 }
