@@ -20,13 +20,16 @@ namespace KiberStrazh.Core.Services
             repository = _repository;
         }
 
-        public async Task<bool> AuthenticateAsync(string token)
+        public async Task<string?> AuthenticateAsync(string token)
         {
             string tokenHash = Convert.ToHexString(
                 SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
-            return await repository.AllReadOnly<DeviceAgent>()
-                .AnyAsync(da => da.TokenHash == tokenHash && da.IsActive && da.RevokedAt == null);
+            return await repository
+                .AllReadOnly<DeviceAgent>()
+                .Where(da => da.TokenHash == tokenHash && da.IsActive && da.RevokedAt == null)
+                .Select(da => da.Id)
+                .FirstOrDefaultAsync();
         }
     }
 }

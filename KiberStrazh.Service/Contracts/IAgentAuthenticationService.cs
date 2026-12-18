@@ -8,6 +8,6 @@ namespace KiberStrazh.Core.Contracts
 {
     public interface IAgentAuthenticationService
     {
-        Task<bool> AuthenticateAsync(string token);
+        Task<string?> AuthenticateAsync(string token);
     }
 }
