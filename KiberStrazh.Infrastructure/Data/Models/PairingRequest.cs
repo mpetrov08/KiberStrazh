@@ -40,5 +40,8 @@ namespace KiberStrazh.Infrastructure.Data.Models
 
         [Comment("When the request is used")]
         public DateTime? UsedAt { get; set; }
+
+        [Comment("When the request is rejected")]
+        public DateTime? RejectedAt { get; set; }
     }
 }

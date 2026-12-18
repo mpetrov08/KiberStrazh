@@ -365,6 +365,10 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("Name of the machine");
 
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("When the request is rejected");
+
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("datetime2")
                         .HasComment("When the request is used");

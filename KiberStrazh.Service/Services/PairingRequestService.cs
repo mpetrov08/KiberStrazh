@@ -42,12 +42,12 @@ namespace KiberStrazh.Core.Services
         public async Task<List<PairingRequestDto>> GetPendingRequestsAsync()
         {
             var pendingRequests = await repository.AllReadOnly<PairingRequest>()
-                .Where(pr => pr.UsedAt == null && pr.ExpiresAt > DateTime.UtcNow)
+                .Where(pr => pr.UsedAt == null && pr.ExpiresAt > DateTime.UtcNow && pr.RejectedAt == null)
                 .Select(pr => new PairingRequestDto
                 {
                     Id = pr.Id,
                     MachineName = pr.MachineName,
-                    CreatedAt =  pr.CreatedAt,
+                    CreatedAt = pr.CreatedAt,
                     ExpiresAt = pr.ExpiresAt,
                 })
                 .ToListAsync();
@@ -78,14 +78,14 @@ namespace KiberStrazh.Core.Services
                 .All<PairingRequest>()
                 .FirstOrDefaultAsync(pr => pr.Id == requestId);
 
-            if (request == null || request.UsedAt != null || request.ExpiresAt <= DateTime.UtcNow)
+            if (request == null || request.UsedAt != null || request.ExpiresAt <= DateTime.UtcNow || request.RejectedAt != null)
             {
                 return false;
             }
 
             var device = await repository
                 .All<Device>()
-                .FirstOrDefaultAsync(d => d.Id == deviceId);
+                .FirstOrDefaultAsync(d => d.Id == deviceId && !d.IsDeleted);
 
             if (device == null)
             {
@@ -111,6 +111,23 @@ namespace KiberStrazh.Core.Services
             };
 
             await repository.AddAsync(deviceAgent);
+            await repository.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> RejectPairingRequestAsync(string requestId)
+        {
+            var request = await repository
+                .All<PairingRequest>()
+                .FirstOrDefaultAsync(pr => pr.Id == requestId);
+
+            if (request == null || request.UsedAt != null || request.RejectedAt != null || request.ExpiresAt <= DateTime.UtcNow)
+            {
+                return false;
+            }
+
+            request.RejectedAt = DateTime.UtcNow;
             await repository.SaveChangesAsync();
 
             return true;
