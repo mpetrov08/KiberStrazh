@@ -256,6 +256,11 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("When the installation was revoked");
 
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("The hashed token of the agent");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DeviceId");

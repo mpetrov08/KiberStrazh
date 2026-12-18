@@ -61,7 +61,7 @@ namespace KiberStrazh.Core.Services
 
             var request = await repository
                 .AllReadOnly<PairingRequest>()
-                .FirstOrDefaultAsync(pr => pr.CodeHash == codeHash);
+                .FirstOrDefaultAsync(pr => pr.CodeHash == codeHash && pr.RejectedAt == null);
 
             return request != null && request.UsedAt == null && request.ExpiresAt > DateTime.UtcNow;
         }
@@ -72,7 +72,7 @@ namespace KiberStrazh.Core.Services
             return Convert.ToHexString(hash);
         }
 
-        public async Task<bool> ApprovePairingRequestAsync(string requestId, string deviceId)
+        public async Task<string?> ApprovePairingRequestAsync(string requestId, string deviceId)
         {
             var request = await repository
                 .All<PairingRequest>()
@@ -80,7 +80,7 @@ namespace KiberStrazh.Core.Services
 
             if (request == null || request.UsedAt != null || request.ExpiresAt <= DateTime.UtcNow || request.RejectedAt != null)
             {
-                return false;
+                return null;
             }
 
             var device = await repository
@@ -89,7 +89,7 @@ namespace KiberStrazh.Core.Services
 
             if (device == null)
             {
-                return false;
+                return null;
             }
 
             bool hasActiveAgent = await repository.AllReadOnly<DeviceAgent>()
@@ -97,23 +97,26 @@ namespace KiberStrazh.Core.Services
 
             if (hasActiveAgent)
             {
-                return false;
+                return null;
             }
 
             request.DeviceId = deviceId;
             request.UsedAt = DateTime.UtcNow;
 
+            string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
             var deviceAgent = new DeviceAgent()
             {
                 DeviceId = deviceId,
                 InstalledAt = DateTime.UtcNow,
-                IsActive = true
+                IsActive = true,
+                TokenHash = HashCode(token)
             };
 
             await repository.AddAsync(deviceAgent);
             await repository.SaveChangesAsync();
 
-            return true;
+            return token;
         }
 
         public async Task<bool> RejectPairingRequestAsync(string requestId)

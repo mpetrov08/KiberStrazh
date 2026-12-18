@@ -36,6 +36,10 @@ namespace KiberStrazh.Infrastructure.Data.Models
         [Comment("Is the agent active")]
         public bool IsActive { get; set; } = true;
 
+        [Required]
+        [Comment("The hashed token of the agent")]
+        public string TokenHash { get; set; }
+
         public ICollection<TelemetryRecord> TelemetryRecords { get; set; } = new List<TelemetryRecord>();
     }
 }
