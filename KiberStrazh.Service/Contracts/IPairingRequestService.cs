@@ -14,5 +14,7 @@ namespace KiberStrazh.Core.Contracts
         Task<List<PairingRequestDto>> GetPendingRequestsAsync();
 
         Task<bool> IsPairingCodeValidAsync(string code);
+
+        Task<bool> ApprovePairingRequestAsync(string requestId, string deviceId);
     }
 }

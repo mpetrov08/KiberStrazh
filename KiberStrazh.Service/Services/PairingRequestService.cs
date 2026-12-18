@@ -71,5 +71,49 @@ namespace KiberStrazh.Core.Services
             byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(code));
             return Convert.ToHexString(hash);
         }
+
+        public async Task<bool> ApprovePairingRequestAsync(string requestId, string deviceId)
+        {
+            var request = await repository
+                .All<PairingRequest>()
+                .FirstOrDefaultAsync(pr => pr.Id == requestId);
+
+            if (request == null || request.UsedAt != null || request.ExpiresAt <= DateTime.UtcNow)
+            {
+                return false;
+            }
+
+            var device = await repository
+                .All<Device>()
+                .FirstOrDefaultAsync(d => d.Id == deviceId);
+
+            if (device == null)
+            {
+                return false;
+            }
+
+            bool hasActiveAgent = await repository.AllReadOnly<DeviceAgent>()
+                .AnyAsync(da => da.DeviceId == deviceId && da.IsActive && da.RevokedAt == null);
+
+            if (hasActiveAgent)
+            {
+                return false;
+            }
+
+            request.DeviceId = deviceId;
+            request.UsedAt = DateTime.UtcNow;
+
+            var deviceAgent = new DeviceAgent()
+            {
+                DeviceId = deviceId,
+                InstalledAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            await repository.AddAsync(deviceAgent);
+            await repository.SaveChangesAsync();
+
+            return true;
+        }
     }
 }
