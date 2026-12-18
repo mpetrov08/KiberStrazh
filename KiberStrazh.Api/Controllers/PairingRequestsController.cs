@@ -34,7 +34,7 @@ namespace KiberStrazh.Api.Controllers
         [HttpPost("{requestId}/approve")]
         public async Task<IActionResult> Approve(string requestId, [FromBody] ApprovePairingRequestDto model)
         {
-            string token = await pairingRequestService.ApprovePairingRequestAsync(requestId, model.DeviceId);
+            string? token = await pairingRequestService.ApprovePairingRequestAsync(requestId, model.DeviceId);
 
             if (token == null)
             {

@@ -1,3 +1,5 @@
+using KiberStrazh.Api.Security;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KiberStrazh.Api
@@ -10,7 +12,11 @@ namespace KiberStrazh.Api
 
             builder.Services.AddApplicationDbContext(builder.Configuration);
             builder.Services.AddApplicationServices(builder.Configuration);
-
+            builder.Services
+                .AddAuthentication("Agent")
+                .AddScheme<AuthenticationSchemeOptions, AgentAuthenticationHandler>(
+                    "Agent", options => { });
+            builder.Services.AddAuthorization();
 
             // Add services to the container.
 
@@ -30,8 +36,8 @@ namespace KiberStrazh.Api
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 
