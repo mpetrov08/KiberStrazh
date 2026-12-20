@@ -11,7 +11,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KiberStrazh.Infrastructure"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KiberStrazh.Detection", "KiberStrazh.Detection\KiberStrazh.Detection.csproj", "{A0E2F2C5-5A2C-4717-9F67-4E8D0BB9568D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KiberStrazh.Api", "KiberStrazh.Api\KiberStrazh.Api.csproj", "{64A553BB-718E-40D5-8853-B7E94C18E54C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KiberStrazh.Api", "KiberStrazh.Api\KiberStrazh.Api.csproj", "{64A553BB-718E-40D5-8853-B7E94C18E54C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KiberStrazh.Agent", "KiberStrazh.Agent\KiberStrazh.Agent.csproj", "{CF173CFB-3B24-4AFF-821C-B47BA6F2DF85}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{64A553BB-718E-40D5-8853-B7E94C18E54C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{64A553BB-718E-40D5-8853-B7E94C18E54C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{64A553BB-718E-40D5-8853-B7E94C18E54C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CF173CFB-3B24-4AFF-821C-B47BA6F2DF85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF173CFB-3B24-4AFF-821C-B47BA6F2DF85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF173CFB-3B24-4AFF-821C-B47BA6F2DF85}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF173CFB-3B24-4AFF-821C-B47BA6F2DF85}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
