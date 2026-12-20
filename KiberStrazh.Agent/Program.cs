@@ -1,3 +1,6 @@
+using KiberStrazh.Agent.Configuration;
+using KiberStrazh.Agent.Services;
+
 namespace KiberStrazh.Agent
 {
     public class Program
@@ -6,12 +9,15 @@ namespace KiberStrazh.Agent
         {
             var builder = Host.CreateApplicationBuilder(args);
 
+            builder.Services.Configure<AgentOptions>(
+                builder.Configuration.GetSection(AgentOptions.SectionName));
+
             builder.Services.AddWindowsService(options =>
             {
                 options.ServiceName = "KiberStrazh Agent";
             });
 
-            builder.Services.AddHostedService<Worker>();
+            builder.Services.AddHostedService<AgentWorker>();
 
             var host = builder.Build();
             host.Run();
