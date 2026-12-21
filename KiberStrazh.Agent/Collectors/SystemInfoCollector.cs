@@ -1,4 +1,5 @@
 ﻿using KiberStrazh.Agent.Models;
+using KiberStrazh.Agent.Providers;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -11,23 +12,16 @@ namespace KiberStrazh.Agent.Collectors
 {
     public class SystemInfoCollector
     {
-        public SystemInfo Collect()
+        private readonly ISystemInfoProvider provider;
+
+        public SystemInfoCollector(ISystemInfoProvider _provider)
         {
-            return new SystemInfo
-            {
-                MachineName = Environment.MachineName,
-                OperatingSystem = GetOperatingSystem(),
-                OsVersion = Environment.OSVersion.Version.ToString(),
-                Architecture = RuntimeInformation.OSArchitecture.ToString()
-            };
+            provider = _provider;
         }
 
-        private string GetOperatingSystem()
+        public SystemInfo Collect()
         {
-            using var key = Registry.LocalMachine.OpenSubKey(
-                @"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-
-            return key?.GetValue("ProductName")?.ToString() ?? "Unknown";
+            return provider.Collect();
         }
     }
 }
