@@ -14,12 +14,18 @@ namespace KiberStrazh.Agent.Services
         private readonly ILogger<AgentWorker> logger;
         private readonly AgentOptions options;
         private readonly SystemInfoCollector systemInfoCollector;
+        private readonly ResourceCollector resourceCollector;
 
-        public AgentWorker(ILogger<AgentWorker> _logger, IOptions<AgentOptions> _options, SystemInfoCollector _systemInfoCollector)
+
+        public AgentWorker(ILogger<AgentWorker> _logger, 
+            IOptions<AgentOptions> _options, 
+            SystemInfoCollector _systemInfoCollector,
+            ResourceCollector _resourceCollector)
         {
             logger = _logger;
             options = _options.Value;
             systemInfoCollector = _systemInfoCollector;
+            resourceCollector = _resourceCollector;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -29,6 +35,8 @@ namespace KiberStrazh.Agent.Services
             while (!stoppingToken.IsCancellationRequested)
             {
                 var systemInfo = systemInfoCollector.Collect();
+                var resources = resourceCollector.Collect();
+
 
                 logger.LogInformation(
                     "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
@@ -36,6 +44,13 @@ namespace KiberStrazh.Agent.Services
                     systemInfo.OperatingSystem,
                     systemInfo.OsVersion,
                     systemInfo.Architecture);
+
+                logger.LogInformation(
+                 "RAM: {UsedRam:F2} GB / {TotalRam:F2} GB | Disk: {AvailableDisk:F2} GB available / {TotalDisk:F2} GB",
+                 resources.UsedRam / 1024.0 / 1024 / 1024,
+                 resources.TotalRam / 1024.0 / 1024 / 1024,
+                 resources.AvailableDiskSpace / 1024.0 / 1024 / 1024,
+                 resources.TotalDiskSpace / 1024.0 / 1024 / 1024);
 
                 try
                 {

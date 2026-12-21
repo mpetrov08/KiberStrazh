@@ -1,5 +1,6 @@
 using KiberStrazh.Agent.Collectors;
 using KiberStrazh.Agent.Configuration;
+using KiberStrazh.Agent.Providers;
 using KiberStrazh.Agent.Services;
 
 namespace KiberStrazh.Agent
@@ -18,7 +19,12 @@ namespace KiberStrazh.Agent
                 options.ServiceName = "KiberStrazh Agent";
             });
 
+            builder.Services.AddSingleton<ISystemInfoProvider, WindowsSystemInfoProvider>();
+            builder.Services.AddSingleton<IResourceProvider, WindowsResourceInfoProvider>();
+
             builder.Services.AddSingleton<SystemInfoCollector>();
+            builder.Services.AddSingleton<ResourceCollector>();
+
             builder.Services.AddHostedService<AgentWorker>();
 
             var host = builder.Build();
