@@ -51,6 +51,21 @@ namespace KiberStrazh.Infrastructure.Data.Models
         [Comment("Is the device deleted")]
         public bool IsDeleted { get; set; }
 
+        [Required]
+        [StringLength(200)]
+        [Comment("Operating system of the device")]
+        public string OperatingSystem { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        [Comment("Operating system version")]
+        public string OsVersion { get; set; }
+
+        [Required]
+        [StringLength(50)]
+        [Comment("Device architecture")]
+        public string Architecture { get; set; }
+
         public ICollection<PairingRequest> PairingRequests { get; set; } = new List<PairingRequest>();  
 
         public ICollection<ProcessRecord> ProcessRecords { get; set; } = new List<ProcessRecord>();

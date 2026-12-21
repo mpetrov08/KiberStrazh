@@ -190,6 +190,12 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("When the device was added");
 
+                    b.Property<string>("Architecture")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("Device architecture");
+
                     b.Property<string>("DeviceTypeId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)")
@@ -214,6 +220,18 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)")
                         .HasComment("Name of the device");
+
+                    b.Property<string>("OperatingSystem")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("Operating system of the device");
+
+                    b.Property<string>("OsVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("Operating system version");
 
                     b.Property<string>("RoomId")
                         .IsRequired()

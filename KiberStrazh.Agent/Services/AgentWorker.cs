@@ -1,4 +1,5 @@
-﻿using KiberStrazh.Agent.Configuration;
+﻿using KiberStrazh.Agent.Collectors;
+using KiberStrazh.Agent.Configuration;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -12,12 +13,13 @@ namespace KiberStrazh.Agent.Services
     {
         private readonly ILogger<AgentWorker> logger;
         private readonly AgentOptions options;
+        private readonly SystemInfoCollector systemInfoCollector;
 
-
-        public AgentWorker(ILogger<AgentWorker> _logger, IOptions<AgentOptions> _options)
+        public AgentWorker(ILogger<AgentWorker> _logger, IOptions<AgentOptions> _options, SystemInfoCollector _systemInfoCollector)
         {
             logger = _logger;
             options = _options.Value;
+            systemInfoCollector = _systemInfoCollector;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -26,8 +28,14 @@ namespace KiberStrazh.Agent.Services
 
             while (!stoppingToken.IsCancellationRequested)
             {
+                var systemInfo = systemInfoCollector.Collect();
+
                 logger.LogInformation(
-                    "Agent is running at: {time}", DateTimeOffset.Now);
+                    "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
+                    systemInfo.MachineName,
+                    systemInfo.OperatingSystem,
+                    systemInfo.OsVersion,
+                    systemInfo.Architecture);
 
                 try
                 {
