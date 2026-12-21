@@ -52,6 +52,11 @@ namespace KiberStrazh.Agent.Services
                  resources.AvailableDiskSpace / 1024.0 / 1024 / 1024,
                  resources.TotalDiskSpace / 1024.0 / 1024 / 1024);
 
+                logger.LogInformation(
+                    "CPU Usage: {CpuUsage:F1}% | Logical Processors: {Processors}",
+                    resources.CpuUsagePercentage,
+                    resources.LogicalProcessorCount);
+
                 try
                 {
                     await Task.Delay(

@@ -17,5 +17,9 @@ namespace KiberStrazh.Agent.Models
         public long TotalDiskSpace { get; set; }
 
         public long AvailableDiskSpace { get; set; }
+
+        public float CpuUsagePercentage { get; set; }
+
+        public int LogicalProcessorCount { get; set; }
     }
 }

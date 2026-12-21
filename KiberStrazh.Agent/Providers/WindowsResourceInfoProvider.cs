@@ -1,6 +1,7 @@
 ﻿using KiberStrazh.Agent.Models;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -8,8 +9,20 @@ using System.Threading.Tasks;
 
 namespace KiberStrazh.Agent.Providers
 {
-    public class WindowsResourceInfoProvider : IResourceProvider
+    public class WindowsResourceInfoProvider : IResourceProvider, IDisposable
     {
+        private readonly PerformanceCounter cpuCounter;
+
+        public WindowsResourceInfoProvider()
+        {
+            cpuCounter = new PerformanceCounter(
+                "Processor",
+                "% Processor Time",
+                "_Total");
+
+            cpuCounter.NextValue();
+        }
+
         public ResourceInfo Collect()
         {
             var memory = new MemoryStatusEx
@@ -32,8 +45,15 @@ namespace KiberStrazh.Agent.Providers
                 AvailableRam = availableRam,
                 UsedRam = totalRam - availableRam,
                 TotalDiskSpace = drive.TotalSize,
-                AvailableDiskSpace = drive.AvailableFreeSpace
+                AvailableDiskSpace = drive.AvailableFreeSpace,
+                CpuUsagePercentage = cpuCounter.NextValue(),
+                LogicalProcessorCount = Environment.ProcessorCount
             };
+        }
+
+        public void Dispose()
+        {
+            cpuCounter.Dispose();
         }
 
         [DllImport("kernel32.dll", SetLastError = true)]
