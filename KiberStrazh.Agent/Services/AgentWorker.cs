@@ -16,18 +16,21 @@ namespace KiberStrazh.Agent.Services
         private readonly SystemInfoCollector systemInfoCollector;
         private readonly ResourceCollector resourceCollector;
         private readonly ProcessCollector processCollector;
+        private readonly NetworkCollector networkCollector;
 
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
             SystemInfoCollector _systemInfoCollector,
             ResourceCollector _resourceCollector,
-            ProcessCollector _processCollector)
+            ProcessCollector _processCollector,
+            NetworkCollector _networkCollector)
         {
             logger = _logger;
             options = _options.Value;
             systemInfoCollector = _systemInfoCollector;
             resourceCollector = _resourceCollector;
             processCollector = _processCollector;
+            networkCollector = _networkCollector;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,6 +42,7 @@ namespace KiberStrazh.Agent.Services
                 var systemInfo = systemInfoCollector.Collect();
                 var resources = resourceCollector.Collect();
                 var processes = processCollector.Collect();
+                var networks = networkCollector.Collect();
 
                 logger.LogInformation(
                     "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
@@ -63,6 +67,18 @@ namespace KiberStrazh.Agent.Services
                 logger.LogInformation(
                     "Currently running processes: {ProcessCount}",
                     processes.Count);
+
+
+                foreach (var network in networks)
+                {
+                    logger.LogInformation(
+                        "Network: {Name}, Type: {Type}, Status: {Status}, Received: {Received}, Sent: {Sent}",
+                        network.Name,
+                        network.NetworkType,
+                        network.Status,
+                        network.BytesReceived,
+                        network.BytesSent);
+                }
 
                 try
                 {
