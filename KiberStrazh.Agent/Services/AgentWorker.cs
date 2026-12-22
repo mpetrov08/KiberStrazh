@@ -16,7 +16,6 @@ namespace KiberStrazh.Agent.Services
         private readonly SystemInfoCollector systemInfoCollector;
         private readonly ResourceCollector resourceCollector;
 
-
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
             SystemInfoCollector _systemInfoCollector,

@@ -21,9 +21,11 @@ namespace KiberStrazh.Agent
 
             builder.Services.AddSingleton<ISystemInfoProvider, WindowsSystemInfoProvider>();
             builder.Services.AddSingleton<IResourceProvider, WindowsResourceInfoProvider>();
+            builder.Services.AddSingleton<IProcessProvider, WindowsProcessProvider>();
 
             builder.Services.AddSingleton<SystemInfoCollector>();
             builder.Services.AddSingleton<ResourceCollector>();
+            builder.Services.AddSingleton<ProcessCollector>();
 
             builder.Services.AddHostedService<AgentWorker>();
 
