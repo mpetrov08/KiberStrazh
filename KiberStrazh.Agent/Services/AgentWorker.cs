@@ -15,16 +15,19 @@ namespace KiberStrazh.Agent.Services
         private readonly AgentOptions options;
         private readonly SystemInfoCollector systemInfoCollector;
         private readonly ResourceCollector resourceCollector;
+        private readonly ProcessCollector processCollector;
 
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
             SystemInfoCollector _systemInfoCollector,
-            ResourceCollector _resourceCollector)
+            ResourceCollector _resourceCollector,
+            ProcessCollector _processCollector)
         {
             logger = _logger;
             options = _options.Value;
             systemInfoCollector = _systemInfoCollector;
             resourceCollector = _resourceCollector;
+            processCollector = _processCollector;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -35,7 +38,7 @@ namespace KiberStrazh.Agent.Services
             {
                 var systemInfo = systemInfoCollector.Collect();
                 var resources = resourceCollector.Collect();
-
+                var processes = processCollector.Collect();
 
                 logger.LogInformation(
                     "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
@@ -55,6 +58,11 @@ namespace KiberStrazh.Agent.Services
                     "CPU Usage: {CpuUsage:F1}% | Logical Processors: {Processors}",
                     resources.CpuUsagePercentage,
                     resources.LogicalProcessorCount);
+
+
+                logger.LogInformation(
+                    "Currently running processes: {ProcessCount}",
+                    processes.Count);
 
                 try
                 {
