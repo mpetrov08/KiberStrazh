@@ -18,5 +18,7 @@ namespace KiberStrazh.Core.Contracts
         Task<string?> ApprovePairingRequestAsync(string requestId, string deviceId);
 
         Task<bool> RejectPairingRequestAsync(string requestId);
+
+        Task<string?> RetrieveAgentTokenAsync(string requestId, string code);
     }
 }

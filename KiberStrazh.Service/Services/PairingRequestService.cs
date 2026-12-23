@@ -139,5 +139,34 @@ namespace KiberStrazh.Core.Services
 
             return true;
         }
+
+        public async Task<string?> RetrieveAgentTokenAsync(string requestId, string code)
+        {
+            string codeHash = HashCode(code);
+
+            var request = await repository
+                .All<PairingRequest>()
+                .FirstOrDefaultAsync(pr => pr.Id == requestId);
+
+            if (request == null || 
+                request.CodeHash != codeHash || 
+                request.UsedAt == null || 
+                request.RejectedAt != null ||
+                request.ExpiresAt <= DateTime.UtcNow ||
+                request.TokenDeliveredAt != null ||
+                request.ProtectedToken == null)
+            {
+                return null;
+            }
+
+            string token = tokenProtectionService.Unprotect(request.ProtectedToken);
+
+            request.ProtectedToken = null;
+            request.TokenDeliveredAt = DateTime.UtcNow;
+
+            await repository.SaveChangesAsync();
+
+            return token;
+        }
     }
 }
