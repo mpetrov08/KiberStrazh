@@ -12,17 +12,9 @@ namespace KiberStrazh.Agent.Collectors
     {
         private readonly IResourceProvider provider;
 
-        public ResourceCollector()
+        public ResourceCollector(IResourceProvider _provider)
         {
-            if (OperatingSystem.IsWindows())
-            {
-                provider = new WindowsResourceInfoProvider();
-            }
-            else
-            {
-                throw new PlatformNotSupportedException(
-                    "This operating system is not supported yet.");
-            }
+            provider = _provider;
         }
 
         public ResourceInfo Collect()
