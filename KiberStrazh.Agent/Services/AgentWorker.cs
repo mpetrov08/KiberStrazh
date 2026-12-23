@@ -19,6 +19,7 @@ namespace KiberStrazh.Agent.Services
         private readonly ProcessCollector processCollector;
         private readonly NetworkCollector networkCollector;
         private readonly AgentApiClient agentApiClient;
+        private readonly AgentTokenStore agentTokenStore;
 
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
@@ -26,7 +27,8 @@ namespace KiberStrazh.Agent.Services
             ResourceCollector _resourceCollector,
             ProcessCollector _processCollector,
             NetworkCollector _networkCollector,
-            AgentApiClient _agentApiClient)
+            AgentApiClient _agentApiClient,
+            AgentTokenStore _agentTokenStore)
         {
             logger = _logger;
             options = _options.Value;
@@ -35,11 +37,20 @@ namespace KiberStrazh.Agent.Services
             processCollector = _processCollector;
             networkCollector = _networkCollector;
             agentApiClient = _agentApiClient;
+            agentTokenStore = _agentTokenStore;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             logger.LogInformation("KiberStrazh Agent started.");
+
+            string? token = agentTokenStore.GetToken();
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                logger.LogWarning("Agent token not found. Agent is not paired yet.");
+                return;
+            }
 
             while (!stoppingToken.IsCancellationRequested)
             {
