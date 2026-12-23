@@ -34,14 +34,14 @@ namespace KiberStrazh.Api.Controllers
         [HttpPost("{requestId}/approve")]
         public async Task<IActionResult> Approve(string requestId, [FromBody] ApprovePairingRequestDto model)
         {
-            string? token = await pairingRequestService.ApprovePairingRequestAsync(requestId, model.DeviceId);
+            bool isApproved = await pairingRequestService.ApprovePairingRequestAsync(requestId, model.DeviceId);
 
-            if (token == null)
+            if (!isApproved)
             {
                 return BadRequest();
             }
 
-            return Ok(new { Token = token});
+            return Ok();
         }
 
         [HttpPost("{requestId}/reject")]

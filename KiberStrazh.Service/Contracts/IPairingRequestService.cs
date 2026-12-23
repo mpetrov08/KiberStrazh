@@ -15,7 +15,7 @@ namespace KiberStrazh.Core.Contracts
 
         Task<bool> IsPairingCodeValidAsync(string code);
 
-        Task<string?> ApprovePairingRequestAsync(string requestId, string deviceId);
+        Task<bool> ApprovePairingRequestAsync(string requestId, string deviceId);
 
         Task<bool> RejectPairingRequestAsync(string requestId);
 

@@ -74,7 +74,7 @@ namespace KiberStrazh.Core.Services
             return Convert.ToHexString(hash);
         }
 
-        public async Task<string?> ApprovePairingRequestAsync(string requestId, string deviceId)
+        public async Task<bool> ApprovePairingRequestAsync(string requestId, string deviceId)
         {
             var request = await repository
                 .All<PairingRequest>()
@@ -82,7 +82,7 @@ namespace KiberStrazh.Core.Services
 
             if (request == null || request.UsedAt != null || request.ExpiresAt <= DateTime.UtcNow || request.RejectedAt != null)
             {
-                return null;
+                return false;
             }
 
             var device = await repository
@@ -91,7 +91,7 @@ namespace KiberStrazh.Core.Services
 
             if (device == null)
             {
-                return null;
+                return false;
             }
 
             bool hasActiveAgent = await repository.AllReadOnly<DeviceAgent>()
@@ -99,7 +99,7 @@ namespace KiberStrazh.Core.Services
 
             if (hasActiveAgent)
             {
-                return null;
+                return false;
             }
 
             request.DeviceId = deviceId;
@@ -120,7 +120,7 @@ namespace KiberStrazh.Core.Services
             await repository.AddAsync(deviceAgent);
             await repository.SaveChangesAsync();
 
-            return token;
+            return true;
         }
 
         public async Task<bool> RejectPairingRequestAsync(string requestId)
