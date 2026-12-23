@@ -20,6 +20,7 @@ namespace KiberStrazh.Agent.Services
         private readonly NetworkCollector networkCollector;
         private readonly AgentApiClient agentApiClient;
         private readonly AgentTokenStore agentTokenStore;
+        private readonly AgentPairingService agentPairingService;
 
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
@@ -28,7 +29,8 @@ namespace KiberStrazh.Agent.Services
             ProcessCollector _processCollector,
             NetworkCollector _networkCollector,
             AgentApiClient _agentApiClient,
-            AgentTokenStore _agentTokenStore)
+            AgentTokenStore _agentTokenStore,
+            AgentPairingService _agentPairingService)
         {
             logger = _logger;
             options = _options.Value;
@@ -38,17 +40,42 @@ namespace KiberStrazh.Agent.Services
             networkCollector = _networkCollector;
             agentApiClient = _agentApiClient;
             agentTokenStore = _agentTokenStore;
+            agentPairingService = _agentPairingService;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             logger.LogInformation("KiberStrazh Agent started.");
 
-            string? token = agentTokenStore.GetToken();
-
-            if (string.IsNullOrWhiteSpace(token))
+            while (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogWarning("Agent token not found. Agent is not paired yet.");
+                try
+                {
+                    bool isPaired = await agentPairingService.EnsurePairedAsync(stoppingToken);
+
+                    if (isPaired)
+                    {
+                        logger.LogInformation("Agent successfully paired.");
+                        break;
+                    }
+
+                    logger.LogInformation("Waiting for administrator approval...");
+
+                    await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) 
+                {
+                    break;
+                }
+                catch (HttpRequestException ex)
+                {
+                    logger.LogWarning(ex, "Unable to contact pairing API. Retrying in 15 seconds.");
+                    await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
+                }
+            }
+
+            if (stoppingToken.IsCancellationRequested)
+            {
                 return;
             }
 
