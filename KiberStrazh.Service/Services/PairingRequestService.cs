@@ -15,10 +15,12 @@ namespace KiberStrazh.Core.Services
     public class PairingRequestService : IPairingRequestService
     {
         private readonly IRepository repository;
+        private readonly ITokenProtectionService tokenProtectionService;
 
-        public PairingRequestService(IRepository _repository)
+        public PairingRequestService(IRepository _repository, ITokenProtectionService _tokenProtectionService)
         {
             repository = _repository;
+            tokenProtectionService = _tokenProtectionService;
         }
 
         public async Task<string> CreatePairingRequestAsync(string machineName)
@@ -104,6 +106,8 @@ namespace KiberStrazh.Core.Services
             request.UsedAt = DateTime.UtcNow;
 
             string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
+            request.ProtectedToken = tokenProtectionService.Protect(token);
 
             var deviceAgent = new DeviceAgent()
             {
