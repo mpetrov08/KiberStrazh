@@ -18,9 +18,9 @@ namespace KiberStrazh.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreatePairingRequestDto model)
         {
-            string code = await pairingRequestService.CreatePairingRequestAsync(model.MachineName);
+            var result = await pairingRequestService.CreatePairingRequestAsync(model.MachineName);
 
-            return Ok(new {Code = code});
+            return Ok(result);
         }
 
         [HttpGet]
@@ -55,6 +55,19 @@ namespace KiberStrazh.Api.Controllers
             }
 
             return Ok();
+        }
+
+        [HttpPost("{requestId}/token")]
+        public async Task<IActionResult> RetrieveToken(string requestId, [FromBody] RetrieveAgentTokenDto model)
+        {
+            string? token = await pairingRequestService.RetrieveAgentTokenAsync(requestId, model.Code);
+
+            if (token == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new { Token = token });
         }
     }
 }
