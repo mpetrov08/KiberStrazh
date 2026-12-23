@@ -1,5 +1,6 @@
 ﻿using KiberStrazh.Agent.Collectors;
 using KiberStrazh.Agent.Configuration;
+using KiberStrazh.Agent.Models;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -17,13 +18,15 @@ namespace KiberStrazh.Agent.Services
         private readonly ResourceCollector resourceCollector;
         private readonly ProcessCollector processCollector;
         private readonly NetworkCollector networkCollector;
+        private readonly AgentApiClient agentApiClient;
 
         public AgentWorker(ILogger<AgentWorker> _logger, 
             IOptions<AgentOptions> _options, 
             SystemInfoCollector _systemInfoCollector,
             ResourceCollector _resourceCollector,
             ProcessCollector _processCollector,
-            NetworkCollector _networkCollector)
+            NetworkCollector _networkCollector,
+            AgentApiClient _agentApiClient)
         {
             logger = _logger;
             options = _options.Value;
@@ -31,6 +34,7 @@ namespace KiberStrazh.Agent.Services
             resourceCollector = _resourceCollector;
             processCollector = _processCollector;
             networkCollector = _networkCollector;
+            agentApiClient = _agentApiClient;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -43,6 +47,15 @@ namespace KiberStrazh.Agent.Services
                 var resources = resourceCollector.Collect();
                 var processes = processCollector.Collect();
                 var networks = networkCollector.Collect();
+
+                var telemetry = new AgentTelemetry
+                {
+                    RecordedAt = DateTime.UtcNow,
+                    SystemInfo = systemInfo,
+                    ResourceInfo = resources,
+                    Processes = processes,
+                    Networks = networks
+                };
 
                 logger.LogInformation(
                     "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
