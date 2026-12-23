@@ -50,5 +50,9 @@ namespace KiberStrazh.Infrastructure.Data
         public DbSet<Incident> Incidents { get; set; }
 
         public DbSet<Alert> Alerts { get; set; }
+
+        public DbSet<ProcessSnapshot> ProcessSnapshots { get; set; }
+
+        public DbSet<NetworkTelemetryRecord> NetworkTelemetryRecords { get; set; }
     }
 }

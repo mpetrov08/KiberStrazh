@@ -359,6 +359,56 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.ToTable("Incidents");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.NetworkTelemetryRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the network telemetry record");
+
+                    b.Property<long>("BytesReceived")
+                        .HasColumnType("bigint")
+                        .HasComment("Bytes received");
+
+                    b.Property<long>("BytesSent")
+                        .HasColumnType("bigint")
+                        .HasComment("Bytes sent");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("Network interface description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("Network interface name");
+
+                    b.Property<string>("NetworkType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("Network type");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("Network interface status");
+
+                    b.Property<string>("TelemetryRecordId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the telemetry record");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TelemetryRecordId");
+
+                    b.ToTable("NetworkTelemetryRecords");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.PairingRequest", b =>
                 {
                     b.Property<string>("Id")
@@ -463,6 +513,38 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.ToTable("ProcessRecords");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.ProcessSnapshot", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the process snapshot");
+
+                    b.Property<long>("MemoryUsage")
+                        .HasColumnType("bigint")
+                        .HasComment("Memory usage in bytes");
+
+                    b.Property<int>("ProcessId")
+                        .HasColumnType("int")
+                        .HasComment("Process ID");
+
+                    b.Property<string>("ProcessName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)")
+                        .HasComment("Process name");
+
+                    b.Property<string>("TelemetryRecordId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasComment("Id of the telemetry record");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TelemetryRecordId");
+
+                    b.ToTable("ProcessSnapshots");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Room", b =>
                 {
                     b.Property<string>("Id")
@@ -536,6 +618,14 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("nvarchar(450)")
                         .HasComment("Id of the telemetry record");
 
+                    b.Property<long>("AvailableDiskSpace")
+                        .HasColumnType("bigint")
+                        .HasComment("Available disk space in bytes");
+
+                    b.Property<long>("AvailableRam")
+                        .HasColumnType("bigint")
+                        .HasComment("Available RAM in bytes");
+
                     b.Property<double>("CpuPercent")
                         .HasColumnType("float")
                         .HasComment("CPU percent");
@@ -549,6 +639,10 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("float")
                         .HasComment("Disk percent  ");
 
+                    b.Property<int>("LogicalProcessorCount")
+                        .HasColumnType("int")
+                        .HasComment("Number of logical processors");
+
                     b.Property<double>("RamPercent")
                         .HasColumnType("float")
                         .HasComment("RAM percent");
@@ -556,6 +650,18 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Property<DateTime>("RecordedAt")
                         .HasColumnType("datetime2")
                         .HasComment("When the telemetry record is recorded");
+
+                    b.Property<long>("TotalDiskSpace")
+                        .HasColumnType("bigint")
+                        .HasComment("Total disk space in bytes");
+
+                    b.Property<long>("TotalRam")
+                        .HasColumnType("bigint")
+                        .HasComment("Total RAM in bytes");
+
+                    b.Property<long>("UsedRam")
+                        .HasColumnType("bigint")
+                        .HasComment("Used RAM in bytes");
 
                     b.HasKey("Id");
 
@@ -784,6 +890,17 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("Device");
                 });
 
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.NetworkTelemetryRecord", b =>
+                {
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.TelemetryRecord", "TelemetryRecord")
+                        .WithMany("NetworkTelemetryRecords")
+                        .HasForeignKey("TelemetryRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TelemetryRecord");
+                });
+
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.PairingRequest", b =>
                 {
                     b.HasOne("KiberStrazh.Infrastructure.Data.Models.Device", "Device")
@@ -810,6 +927,17 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.ProcessSnapshot", b =>
+                {
+                    b.HasOne("KiberStrazh.Infrastructure.Data.Models.TelemetryRecord", "TelemetryRecord")
+                        .WithMany("ProcessSnapshots")
+                        .HasForeignKey("TelemetryRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TelemetryRecord");
                 });
 
             modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.Room", b =>
@@ -936,6 +1064,13 @@ namespace KiberStrazh.Infrastructure.Migrations
                     b.Navigation("ApplicationUsers");
 
                     b.Navigation("Buildings");
+                });
+
+            modelBuilder.Entity("KiberStrazh.Infrastructure.Data.Models.TelemetryRecord", b =>
+                {
+                    b.Navigation("NetworkTelemetryRecords");
+
+                    b.Navigation("ProcessSnapshots");
                 });
 #pragma warning restore 612, 618
         }
