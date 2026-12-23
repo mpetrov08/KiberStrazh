@@ -79,6 +79,14 @@ namespace KiberStrazh.Agent.Services
                 return;
             }
 
+            string? token = agentTokenStore.GetToken();
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                logger.LogError("Agent token was not found. Telemetry cannot be sent.");
+                return;
+            }
+
             while (!stoppingToken.IsCancellationRequested)
             {
                 var systemInfo = systemInfoCollector.Collect();
@@ -94,6 +102,17 @@ namespace KiberStrazh.Agent.Services
                     Processes = processes,
                     Networks = networks
                 };
+
+                try
+                {
+                    await agentApiClient.SendTelemetryAsync(telemetry, token, stoppingToken);
+
+                    logger.LogInformation("Telemetry sent successfully.");
+                }
+                catch (HttpRequestException ex)
+                {
+                    logger.LogWarning(ex, "Failed to send telemetry to API.");
+                }
 
                 logger.LogInformation(
                     "Machine: {MachineName}, OS: {OperatingSystem}, Version: {OsVersion}, Architecture: {Architecture}",
