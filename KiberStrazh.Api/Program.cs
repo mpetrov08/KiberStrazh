@@ -16,7 +16,9 @@ namespace KiberStrazh.Api
                 .AddAuthentication("Agent")
                 .AddScheme<AuthenticationSchemeOptions, AgentAuthenticationHandler>(
                     "Agent", options => { });
+            builder.Services.AddDataProtection();
             builder.Services.AddAuthorization();
+            builder.Services.AddSingleton<TokenProtectionService>();
 
             // Add services to the container.
 
