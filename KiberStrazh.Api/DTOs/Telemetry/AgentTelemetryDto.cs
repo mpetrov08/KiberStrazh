@@ -6,7 +6,7 @@
 
         public SystemInfoDto SystemInfo { get; set; } 
 
-        public ResourceInfoDto Resources { get; set; }
+        public ResourceInfoDto ResourceInfo { get; set; }
 
         public List<ProcessInfoDto> Processes { get; set; } = new List<ProcessInfoDto>();
 
