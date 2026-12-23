@@ -40,6 +40,7 @@ namespace Microsoft.Extensions.DependencyInjection
         {
             services.AddScoped<IPairingRequestService, PairingRequestService>();
             services.AddScoped<IAgentAuthenticationService, AgentAuthenticationService>();
+            services.AddScoped<ITelemetryService, TelemetryService>();
 
             return services;
         }
