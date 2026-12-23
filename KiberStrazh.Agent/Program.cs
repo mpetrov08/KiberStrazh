@@ -19,6 +19,11 @@ namespace KiberStrazh.Agent
                 options.ServiceName = "KiberStrazh Agent";
             });
 
+            builder.Services.AddHttpClient<AgentPairingService>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["Agent:ApiBaseUrl"]);
+            });
+
             builder.Services.AddSingleton<ISystemInfoProvider, WindowsSystemInfoProvider>();
             builder.Services.AddSingleton<IResourceProvider, WindowsResourceInfoProvider>();
             builder.Services.AddSingleton<IProcessProvider, WindowsProcessProvider>();
