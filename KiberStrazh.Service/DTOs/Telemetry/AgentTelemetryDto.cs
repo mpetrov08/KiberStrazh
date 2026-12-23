@@ -1,4 +1,4 @@
-﻿namespace KiberStrazh.Api.DTOs.Telemetry
+﻿namespace KiberStrazh.Core.DTOs.Telemetry
 {
     public class AgentTelemetryDto
     {
