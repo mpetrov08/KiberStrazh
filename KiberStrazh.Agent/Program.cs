@@ -34,6 +34,7 @@ namespace KiberStrazh.Agent
             builder.Services.AddSingleton<ProcessCollector>();
             builder.Services.AddSingleton<NetworkCollector>();
             builder.Services.AddSingleton<AgentTokenStore>();
+            builder.Services.AddSingleton<AgentPairingStore>();
 
             builder.Services.AddHostedService<AgentWorker>();
 

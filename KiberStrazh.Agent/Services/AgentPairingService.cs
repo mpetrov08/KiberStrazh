@@ -13,14 +13,17 @@ namespace KiberStrazh.Agent.Services
         private readonly HttpClient httpClient;
         private readonly AgentTokenStore agentTokenStore;
         private readonly ILogger<AgentPairingService> logger;
+        private readonly AgentPairingStore agentPairingStore;
 
         public AgentPairingService(HttpClient _httpClient, 
             AgentTokenStore _agentTokenStore, 
-            ILogger<AgentPairingService> _logger)
+            ILogger<AgentPairingService> _logger,
+            AgentPairingStore _agentPairingStore)
         {
             httpClient = _httpClient;
             agentTokenStore = _agentTokenStore;
             logger = _logger;
+            agentPairingStore = _agentPairingStore;
         }
 
         public async Task<PairingRequestResponse> CreatePairingRequestAsync(CancellationToken cancellationToken = default)
@@ -45,6 +48,12 @@ namespace KiberStrazh.Agent.Services
             {
                 throw new InvalidOperationException("The API returned an invalid pairing response.");
             }
+
+            agentPairingStore.SavePairing(new PendingPairingData
+            {
+                RequestId = result.RequestId,
+                Code = result.Code
+            });
 
             logger.LogInformation("Pairing request created successfully. Request ID: {RequestID}", result.RequestId);
 
@@ -83,10 +92,42 @@ namespace KiberStrazh.Agent.Services
             }
 
             agentTokenStore.SaveToken(result.Token);
+            agentPairingStore.DeletePairing();
 
             logger.LogInformation("Agent token received and stored successfully");
 
             return true;
+        }
+
+        public async Task<bool> EnsurePairedAsync(CancellationToken cancellationToken = default)
+        {
+            string? token = agentTokenStore.GetToken();
+
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                return true;
+            }
+
+            var pairingData = agentPairingStore.GetPairing();
+
+            if (pairingData == null)
+            {
+                var pairingRequest = await CreatePairingRequestAsync(cancellationToken);
+
+                pairingData = new PendingPairingData
+                {
+                    RequestId = pairingRequest.RequestId,
+                    Code = pairingRequest.Code
+                };
+            }
+
+            var result = new PairingRequestResponse
+            {
+                RequestId = pairingData.RequestId,
+                Code = pairingData.Code
+            };
+
+            return await RetrieveAgentTokenAsync(result, cancellationToken);
         }
     }
 }
