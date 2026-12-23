@@ -43,5 +43,11 @@ namespace KiberStrazh.Infrastructure.Data.Models
 
         [Comment("When the request is rejected")]
         public DateTime? RejectedAt { get; set; }
+
+        [Comment("Protected agent token waiting for delivery")]
+        public string? ProtectedToken { get; set; }
+
+        [Comment("When the agent receives its token")]
+        public DateTime? TokenDeliveredAt { get; set; }
     }
 }

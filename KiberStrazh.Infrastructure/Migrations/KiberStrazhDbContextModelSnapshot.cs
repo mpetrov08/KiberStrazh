@@ -388,9 +388,17 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("Name of the machine");
 
+                    b.Property<string>("ProtectedToken")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Protected agent token waiting for delivery");
+
                     b.Property<DateTime?>("RejectedAt")
                         .HasColumnType("datetime2")
                         .HasComment("When the request is rejected");
+
+                    b.Property<DateTime?>("TokenDeliveredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("When the agent receives its token");
 
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("datetime2")
