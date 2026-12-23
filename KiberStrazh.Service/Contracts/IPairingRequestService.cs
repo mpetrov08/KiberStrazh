@@ -9,7 +9,7 @@ namespace KiberStrazh.Core.Contracts
 {
     public interface IPairingRequestService
     {
-        Task<string> CreatePairingRequestAsync(string machineName);
+        Task<CreatePairingRequestResponseDto> CreatePairingRequestAsync(string machineName);
 
         Task<List<PairingRequestDto>> GetPendingRequestsAsync();
 

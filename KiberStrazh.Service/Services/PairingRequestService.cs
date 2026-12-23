@@ -23,7 +23,7 @@ namespace KiberStrazh.Core.Services
             tokenProtectionService = _tokenProtectionService;
         }
 
-        public async Task<string> CreatePairingRequestAsync(string machineName)
+        public async Task<CreatePairingRequestResponseDto> CreatePairingRequestAsync(string machineName)
         {
             string code = Guid.NewGuid().ToString("N");
 
@@ -38,7 +38,11 @@ namespace KiberStrazh.Core.Services
             await repository.AddAsync(pairingRequest);
             await repository.SaveChangesAsync();
 
-            return code;
+            return new CreatePairingRequestResponseDto
+            {
+                RequestId = pairingRequest.Id,
+                Code = code
+            };
         }
 
         public async Task<List<PairingRequestDto>> GetPendingRequestsAsync()
