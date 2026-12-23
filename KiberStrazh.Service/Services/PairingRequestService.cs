@@ -168,9 +168,15 @@ namespace KiberStrazh.Core.Services
             request.ProtectedToken = null;
             request.TokenDeliveredAt = DateTime.UtcNow;
 
-            await repository.SaveChangesAsync();
-
-            return token;
+            try
+            {
+                await repository.SaveChangesAsync();
+                return token;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
     }
 }

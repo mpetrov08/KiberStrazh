@@ -49,5 +49,8 @@ namespace KiberStrazh.Infrastructure.Data.Models
 
         [Comment("When the agent receives its token")]
         public DateTime? TokenDeliveredAt { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = null!;
     }
 }

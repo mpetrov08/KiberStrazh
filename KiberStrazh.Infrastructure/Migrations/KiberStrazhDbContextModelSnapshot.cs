@@ -396,6 +396,12 @@ namespace KiberStrazh.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("When the request is rejected");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("TokenDeliveredAt")
                         .HasColumnType("datetime2")
                         .HasComment("When the agent receives its token");
