@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+﻿using KiberStrazh.Core.Contracts;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace KiberStrazh.Api.Security
 {
-    public class TokenProtectionService
+    public class TokenProtectionService : ITokenProtectionService
     {
         private readonly IDataProtector protector;
 

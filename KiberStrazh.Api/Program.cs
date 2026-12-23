@@ -1,4 +1,5 @@
 using KiberStrazh.Api.Security;
+using KiberStrazh.Core.Contracts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,7 +19,7 @@ namespace KiberStrazh.Api
                     "Agent", options => { });
             builder.Services.AddDataProtection();
             builder.Services.AddAuthorization();
-            builder.Services.AddSingleton<TokenProtectionService>();
+            builder.Services.AddSingleton<ITokenProtectionService, TokenProtectionService>();
 
             // Add services to the container.
 
