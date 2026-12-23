@@ -31,6 +31,11 @@ namespace KiberStrazh.Agent
 
             builder.Services.AddHostedService<AgentWorker>();
 
+            builder.Services.AddHttpClient<AgentApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["Agent:ApiBaseUrl"]!);
+            });
+
             var host = builder.Build();
             host.Run();
         }
